@@ -1,0 +1,28 @@
+[project]
+name = "portfolio-chatbot-backend"
+version = "0.1.0"
+description = "FastAPI backend for portfolio chatbot with hybrid retrieval and CRAG"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111.0",
+    "uvicorn>=0.29.0",
+    "langchain>=0.1.20",
+    "langchain-community>=0.0.38",
+    "langchain-core>=0.1.52",
+    "langchain-groq>=0.1.2",
+    "chromadb>=0.5.0",
+    "sentence-transformers>=2.7.0",
+    "pydantic>=2.7.1",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.1",
+    "rank-bm25>=0.2.2",
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+    "unstructured>=0.14.0",
+    "numpy>=1.26.4",
+    "httpx>=0.27.0",
+]
+
+[build-system]
+requires = ["setuptools>=69.0.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
