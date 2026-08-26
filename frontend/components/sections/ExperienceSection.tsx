@@ -1,115 +1,68 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Briefcase, GraduationCap } from "lucide-react";
+import { Briefcase, Calendar } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import { portfolioData } from "@/lib/constants";
-import { Card, CardContent } from "@/components/ui/card";
-
-function TimelineItem({
-  title,
-  subtitle,
-  period,
-  description,
-  details,
-  icon,
-  index,
-}: {
-  title: string;
-  subtitle: string;
-  period: string;
-  description?: string;
-  details?: string;
-  icon: React.ReactNode;
-  index: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative pl-12 pb-12 last:pb-0"
-    >
-      <div className="absolute left-0 top-0 w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white z-10">
-        {icon}
-      </div>
-      <div className="absolute left-[19px] top-10 bottom-0 w-0.5 bg-gradient-to-b from-primary/50 to-transparent" />
-      <Card className="card-hover">
-        <CardContent className="p-6">
-          <span className="text-xs text-primary font-semibold tracking-wide uppercase">
-            {period}
-          </span>
-          <h3 className="text-xl font-bold text-white mt-1">{title}</h3>
-          <p className="text-secondary font-medium text-sm mt-0.5">
-            {subtitle}
-          </p>
-          {description && (
-            <p className="text-gray-400 mt-3 leading-relaxed">{description}</p>
-          )}
-          {details && (
-            <p className="text-gray-400 mt-2 text-sm">{details}</p>
-          )}
-        </CardContent>
-      </Card>
-    </motion.div>
-  );
-}
 
 export function ExperienceSection() {
-  const { experience, education } = portfolioData;
-
   return (
-    <section id="experience" className="py-24 bg-dark">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold text-white">
-            Experience & Education
-          </h2>
-        </motion.div>
+    <section id="experience" className="py-20">
+      <Reveal>
+        <h2 className="section-heading">
+          <span className="number">02.</span> Experience
+          <span className="line" />
+        </h2>
+      </Reveal>
 
-        <div className="mb-16">
-          {experience.map((exp, i) => (
-            <TimelineItem
-              key={i}
-              title={exp.role}
-              subtitle={exp.company || exp.organization || ""}
-              period={exp.period}
-              description={exp.description}
-              icon={<Briefcase size={18} />}
-              index={i}
-            />
-          ))}
-        </div>
+      <ol className="relative space-y-10 ml-3 pl-8">
+        {/* Glowing spine */}
+        <span
+          aria-hidden
+          className="absolute left-0 top-1 bottom-1 w-px bg-gradient-to-b from-mint via-aqua/50 to-transparent"
+        />
 
-        <div>
-          <motion.h3
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-2xl md:text-3xl font-semibold text-white mb-10 flex items-center gap-3"
-          >
-            <GraduationCap size={28} className="text-primary" />
-            Education
-          </motion.h3>
-          {education.map((edu, i) => (
-            <TimelineItem
-              key={i}
-              title={edu.degree}
-              subtitle={edu.institution}
-              period={edu.period}
-              details={edu.details}
-              icon={<GraduationCap size={18} />}
-              index={i}
-            />
-          ))}
-        </div>
-      </div>
+        {portfolioData.experience.map((job, i) => (
+          <li key={i} className="relative">
+            <span className="absolute -left-[37px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-navy-light border border-mint/60 shadow-glow-mint">
+              {job.current ? (
+                <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse" />
+              ) : (
+                <Briefcase size={9} className="text-slate-body" />
+              )}
+            </span>
+
+            <Reveal delay={i * 70}>
+              <div className="group glass-card p-6 !translate-y-0 hover:!-translate-y-1">
+                <p className="font-mono text-xs text-slate-body flex items-center gap-2">
+                  <Calendar size={12} /> {job.period}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-slate-lightest group-hover:text-mint transition-colors">
+                  {job.role}{" "}
+                  {job.current && (
+                    <span className="ml-1 align-middle rounded-full bg-mint/10 px-2.5 py-0.5 font-mono text-[11px] font-normal text-mint border border-mint/20">
+                      current
+                    </span>
+                  )}
+                </h3>
+                <p className="text-sm text-mint/90 mt-0.5">{job.company}</p>
+                <ul className="mt-4 space-y-2.5">
+                  {job.bullets.map((bullet, j) => (
+                    <li key={j} className="flex gap-3 text-sm leading-relaxed">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-mint" />
+                      {bullet}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {job.tech.map((t) => (
+                    <span key={t} className="chip">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

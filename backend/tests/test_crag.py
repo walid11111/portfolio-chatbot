@@ -3,6 +3,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 
+def _make_fake_stream(text: str):
+    async def stream(*args, **kwargs):
+        yield text
+
+    return stream
+
+
 class TestGrader:
     def test_grader_relevant(self):
         from app.services.crag.grader import RelevanceGrader
@@ -56,7 +63,7 @@ class TestCorrectiveChain:
             session_memory=mock_memory,
             settings=settings,
         )
-        chain.rag_chain.generate = MagicMock(return_value="Walid is a developer.")
+        chain.rag_chain.stream = _make_fake_stream("Walid is a developer.")
         results = []
         async for word in chain.invoke("Tell me about Walid", "test-session"):
             results.append(word)

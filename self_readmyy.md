@@ -1,23 +1,8 @@
-Portfolio-Chatbot-Rgggg/
-├── frontend/               # Next.js 14+ (App Router, TS, Tailwind, Framer Motion)
-│   ├── app/                # Pages + API proxy route
-│   ├── components/         # UI, Layout, Sections, Chatbot
-│   ├── lib/                # constants, api client, utils
-│   ├── styles/globals.css
-│   └── package.json
-├── backend/                # FastAPI + LangChain + Chroma + BM25 + Groq
-│   ├── app/                # main.py, config, routers, services, models
-│   │   ├── services/
-│   │   │   ├── retrieval/  # dense, sparse, hybrid (RRF), reranker
-│   │   │   └── crag/       # grader, query_rewriter, corrective_chain
-│   ├── ingestion/          # loaders, chunking, manifest, ingest CLI
-│   ├── tests/              # 4 test suites
-│   ├── data/source_documents/  # <-- drop PDFs/DOCX here
-│   └── Dockerfile
-├── docs/                   # ARCHITECTURE.md, DEPLOYMENT.md, API.md
-├── .github/workflows/ci.yml
-└── README.md
 
+
+Today work : 1:  chatbot add  websearch also
+            2: load the sections in interface too odaing 
+            3: depployee it versal and railway
 
 
 

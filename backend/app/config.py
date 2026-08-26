@@ -8,8 +8,9 @@ class Settings(BaseSettings):
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     crag_relevance_threshold: float = 0.6
     cors_origins: str = "http://localhost:3000"
-    model_name: str = "llama-3.3-70b-versatile"
-    max_tokens: int = 1024
+    model_name: str = "openai/gpt-oss-120b"
+    reasoning_effort: str = "low"
+    max_tokens: int = 2048
     temperature: float = 0.3
     chunk_size: int = 800
     chunk_overlap: int = 100

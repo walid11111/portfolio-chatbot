@@ -8,9 +8,19 @@ export interface Message {
   content: string;
 }
 
+function decodeToken(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "string" ? parsed : raw;
+  } catch {
+    return raw;
+  }
+}
+
 export function useChatStream(initialSessionId?: string) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [streamingBotId, setStreamingBotId] = useState<string | null>(null);
   const sessionIdRef = useRef<string>(
     initialSessionId ||
       (typeof window !== "undefined"
@@ -44,6 +54,7 @@ export function useChatStream(initialSessionId?: string) {
       ...prev,
       { id: botMsgId, role: "bot", content: "" },
     ]);
+    setStreamingBotId(botMsgId);
 
     try {
       const res = await fetch("/api/chat", {
@@ -61,37 +72,45 @@ export function useChatStream(initialSessionId?: string) {
 
       const decoder = new TextDecoder();
       let botContent = "";
+      let buffer = "";
+
+      const appendToken = (token: string) => {
+        if (!token) return;
+        botContent += token;
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === botMsgId ? { ...msg, content: botContent } : msg
+          )
+        );
+      };
+
+      const handleData = (raw: string) => {
+        if (!raw || raw === "[DONE]") return;
+        try {
+          const parsed = JSON.parse(raw);
+          appendToken(typeof parsed === "string" ? parsed : raw);
+        } catch {
+          appendToken(raw);
+        }
+      };
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split("\n");
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
 
         for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const data = line.slice(6);
-            if (data === "[DONE]") continue;
-            try {
-              const parsed = JSON.parse(data);
-              const token = parsed.token || parsed.response || parsed.content || data;
-              botContent += token;
-              setMessages((prev) =>
-                prev.map((msg) =>
-                  msg.id === botMsgId ? { ...msg, content: botContent } : msg
-                )
-              );
-            } catch {
-              botContent += data;
-              setMessages((prev) =>
-                prev.map((msg) =>
-                  msg.id === botMsgId ? { ...msg, content: botContent } : msg
-                )
-              );
-            }
-          }
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          handleData(trimmed.slice(5).trim());
         }
+      }
+
+      if (buffer.trim().startsWith("data:")) {
+        handleData(buffer.trim().slice(5).trim());
       }
     } catch (err) {
       setMessages((prev) =>
@@ -103,6 +122,7 @@ export function useChatStream(initialSessionId?: string) {
       );
     } finally {
       setIsStreaming(false);
+      setStreamingBotId(null);
     }
   }, []);
 
@@ -110,5 +130,5 @@ export function useChatStream(initialSessionId?: string) {
     setMessages([]);
   }, []);
 
-  return { messages, isStreaming, sendMessage, clearMessages };
+  return { messages, isStreaming, streamingBotId, sendMessage, clearMessages };
 }

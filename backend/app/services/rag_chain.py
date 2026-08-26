@@ -1,4 +1,5 @@
 import logging
+from collections.abc import AsyncGenerator
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
@@ -36,12 +37,12 @@ class RAGChain:
         self.llm = llm
         self.settings = settings
 
-    def generate(
+    def _build_messages(
         self,
         query: str,
         context_docs: list[str],
         chat_history: list[dict],
-    ) -> str:
+    ) -> list:
         context = "\n\n".join(
             f"[Document {i+1}]: {doc}" for i, doc in enumerate(context_docs)
         )
@@ -49,10 +50,18 @@ class RAGChain:
             f"{msg['role']}: {msg['content']}" for msg in chat_history[-6:]
         )
         user_content = f"Chat History:\n{history_text}\n\nContext:\n{context}\n\nQuestion: {query}\n\nAnswer:"
-        messages = [
+        return [
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(content=user_content),
         ]
+
+    def generate(
+        self,
+        query: str,
+        context_docs: list[str],
+        chat_history: list[dict],
+    ) -> str:
+        messages = self._build_messages(query, context_docs, chat_history)
         try:
             response = self.llm.invoke(messages)
             text = response.content.strip()
@@ -61,3 +70,24 @@ class RAGChain:
         except Exception as exc:
             logger.error("RAGChain generation failed: %s", exc)
             return "I'm sorry, I encountered an error while generating a response."
+
+    async def stream(
+        self,
+        query: str,
+        context_docs: list[str],
+        chat_history: list[dict],
+    ) -> AsyncGenerator[str, None]:
+        """Stream tokens from the LLM as they are generated (true streaming)."""
+        messages = self._build_messages(query, context_docs, chat_history)
+        produced = False
+        try:
+            async for chunk in self.llm.astream(messages):
+                token = chunk.content
+                if not token:
+                    continue
+                produced = True
+                yield token
+        except Exception as exc:
+            logger.error("RAGChain streaming failed: %s", exc)
+            if not produced:
+                yield "I'm sorry, I encountered an error while generating a response."

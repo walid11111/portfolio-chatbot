@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import sys
 from datetime import datetime, timezone
 
@@ -23,7 +24,8 @@ def setup_logging() -> None:
     root_logger = logging.getLogger()
     root_logger.handlers.clear()
     root_logger.addHandler(handler)
-    root_logger.setLevel(logging.DEBUG)
+    level_name = os.environ.get("LOG_LEVEL", "INFO").upper()
+    root_logger.setLevel(getattr(logging, level_name, logging.INFO))
 
     app_logger = logging.getLogger("app")
-    app_logger.setLevel(logging.DEBUG)
+    app_logger.setLevel(getattr(logging, level_name, logging.INFO))

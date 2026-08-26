@@ -69,5 +69,15 @@ def test_manifest_detect_modifications():
     assert removed == []
 
 
-def test_ingest_idempotent():
-    pass
+def test_ingest_idempotent(temp_dir):
+    manifest_path = os.path.join(temp_dir, "manifest.json")
+    m = Manifest(manifest_path=manifest_path)
+
+    state = {"file1.txt": "hash1", "file2.pdf": "hash2"}
+    m.update(state)
+
+    previous = m.load()
+    added, modified, removed = m.detect_changes(previous, state)
+    assert added == []
+    assert modified == []
+    assert removed == []

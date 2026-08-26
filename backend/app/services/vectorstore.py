@@ -61,6 +61,21 @@ class ChromaManager:
         collection.delete(ids=[document_id])
         logger.info("Deleted document %s from Chroma", document_id)
 
+    def delete_chunks_by_source(self, filename: str) -> int:
+        prefix = f"{filename}_chunk_"
+        collection = self.get_collection()
+        data = collection.get(include=[])
+        ids = [i for i in (data.get("ids") or []) if str(i).startswith(prefix)]
+        if ids:
+            collection.delete(ids=ids)
+            logger.info("Deleted %d chunks for source '%s' from Chroma", len(ids), filename)
+        return len(ids)
+
+    def get_all_documents(self) -> list[str]:
+        collection = self.get_collection()
+        result = collection.get(include=["documents"])
+        return list(result.get("documents") or [])
+
     def count(self) -> int:
         collection = self.get_collection()
         return collection.count()

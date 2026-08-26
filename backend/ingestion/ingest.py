@@ -3,6 +3,8 @@ import logging
 import os
 import sys
 
+from langchain_core.documents import Document
+
 from app.config import Settings
 from app.services.vectorstore import ChromaManager
 from ingestion.bm25_index import build_bm25_index
@@ -33,6 +35,9 @@ def run_ingest(source_dir: str = "./data/source_documents", force: bool = False)
 
     all_documents = []
 
+    for filename in removed:
+        chroma.delete_chunks_by_source(filename)
+
     for filename in added + modified:
         file_path = os.path.join(source_dir, filename)
         if not os.path.isfile(file_path):
@@ -41,9 +46,8 @@ def run_ingest(source_dir: str = "./data/source_documents", force: bool = False)
         if not docs:
             continue
 
-        if force:
-            source_name = docs[0].metadata.get("source", filename)
-            chroma.delete_document(source_name)
+        if force or filename in modified:
+            chroma.delete_chunks_by_source(filename)
 
         chunks = chunk_documents(
             docs,
@@ -60,11 +64,12 @@ def run_ingest(source_dir: str = "./data/source_documents", force: bool = False)
                 ids=[doc_id],
             )
 
-    if all_documents:
-        build_bm25_index(all_documents, settings.bm25_index_dir)
-
-    for filename in removed:
-        pass
+    # Rebuild BM25 from the FULL corpus (source of truth: Chroma) so sparse
+    # retrieval never diverges from dense retrieval after incremental updates.
+    full_corpus_texts = chroma.get_all_documents()
+    if full_corpus_texts:
+        corpus_docs = [Document(page_content=text) for text in full_corpus_texts]
+        build_bm25_index(corpus_docs, settings.bm25_index_dir)
 
     manifest.update(current_state)
 

@@ -1,96 +1,105 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Cpu, Brain, Network, Lightbulb } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MapPin, GraduationCap, Clock, Braces, Cpu } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import { portfolioData } from "@/lib/constants";
-import { Card, CardContent } from "@/components/ui/card";
 
-const expertiseIcons = [
-  <Cpu key="cpu" size={32} />,
-  <Brain key="brain" size={32} />,
-  <Network key="network" size={32} />,
-  <Lightbulb key="lightbulb" size={32} />,
-];
+function useLocalTime() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const update = () =>
+      setTime(
+        new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Asia/Karachi",
+        })
+      );
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
+}
 
 export function AboutSection() {
-  const { about } = portfolioData;
+  const localTime = useLocalTime();
 
   return (
-    <section id="about" className="py-24 bg-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold text-white">
-            Who I Am
-          </h2>
-        </motion.div>
+    <section id="about" className="py-20">
+      <Reveal>
+        <h2 className="section-heading">
+          <span className="number">01.</span> About Me
+          <span className="line" />
+        </h2>
+      </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="profile-3d w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-5xl md:text-6xl font-bold shadow-2xl">
-              WK
+      <div className="grid gap-4 md:grid-cols-3 auto-rows-[minmax(0,auto)]">
+        {/* Bio — wide cell */}
+        <Reveal className="md:col-span-2 md:row-span-2">
+          <div className="glass-card h-full p-6">
+            <p className="terminal-label text-mint mb-4 flex items-center gap-2">
+              <Braces size={13} /> {"// profile.py"}
+            </p>
+            <div className="space-y-4 leading-relaxed text-[15px]">
+              {portfolioData.about.paragraphs.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
             </div>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-5"
-          >
-            {about.whoIAm.description.map((para, i) => (
-              <p key={i} className="text-gray-300 leading-relaxed text-base md:text-lg">
-                {para}
-              </p>
-            ))}
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <h3 className="text-2xl md:text-3xl font-semibold text-center text-white mb-12">
-            My Expertise
-          </h3>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {about.expertise.map((item, i) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-              >
-                <Card className="card-hover h-full">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-primary">
-                      {expertiseIcons[i]}
-                    </div>
-                    <h4 className="text-lg font-semibold text-white mb-2">
-                      {item.name}
-                    </h4>
-                    <p className="text-gray-400 text-sm leading-relaxed">
-                      {item.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
           </div>
-        </motion.div>
+        </Reveal>
+
+        {/* Stat cells */}
+        {portfolioData.about.highlights.slice(0, 2).map((item, i) => (
+          <Reveal key={item.label} delay={80 + i * 60}>
+            <div className="glass-card p-5 h-full flex flex-col justify-center">
+              <p className="font-mono text-3xl font-bold text-aurora">{item.value}</p>
+              <p className="mt-1.5 text-sm leading-snug">{item.label}</p>
+            </div>
+          </Reveal>
+        ))}
+
+        {portfolioData.about.highlights.slice(2).map((item, i) => (
+          <Reveal key={item.label} delay={200 + i * 60}>
+            <div className="glass-card p-5 h-full flex flex-col justify-center">
+              <p className="font-mono text-3xl font-bold text-aurora">{item.value}</p>
+              <p className="mt-1.5 text-sm leading-snug">{item.label}</p>
+            </div>
+          </Reveal>
+        ))}
+
+        {/* Location + time */}
+        <Reveal delay={320}>
+          <div className="glass-card p-5 space-y-2.5 text-sm">
+            <p className="flex items-center gap-2.5">
+              <MapPin size={15} className="text-mint shrink-0" />
+              {portfolioData.profile.location}
+            </p>
+            <p className="flex items-center gap-2.5 font-mono text-xs text-slate-body">
+              <Clock size={14} className="text-mint shrink-0" />
+              Local time · PKT {localTime}
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Education strip */}
+        <Reveal delay={380} className="md:col-span-2">
+          <div className="glass-card p-5 flex items-start gap-3">
+            <GraduationCap size={18} className="text-mint shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-slate-lightest">
+                BS Computer Science — Artificial Intelligence
+              </p>
+              <p className="text-sm mt-0.5">
+                UET Mardan · CGPA{" "}
+                <span className="font-mono text-mint">{portfolioData.education.cgpa}</span> · Dean&apos;s
+                List 2024 &amp; 2025
+              </p>
+            </div>
+            <Cpu size={16} className="ml-auto text-slate-body/60 shrink-0 hidden sm:block" aria-hidden />
+          </div>
+        </Reveal>
       </div>
     </section>
   );

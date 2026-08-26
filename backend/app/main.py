@@ -35,6 +35,12 @@ async def lifespan(app: FastAPI):
     except Exception as exc:
         logger.warning("Startup re-index check failed: %s", exc)
 
+    # Warm up retrieval/reranker services at startup to avoid first-request latency.
+    try:
+        chat_router._init_services(settings)
+    except Exception as exc:
+        logger.warning("Service warm-up deferred to first request: %s", exc)
+
     logger.info("Portfolio Chatbot API startup complete")
     yield
     logger.info("Shutting down Portfolio Chatbot API")

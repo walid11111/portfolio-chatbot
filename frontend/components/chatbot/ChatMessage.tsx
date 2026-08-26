@@ -6,9 +6,10 @@ import ReactMarkdown from "react-markdown";
 interface ChatMessageProps {
   role: "user" | "bot";
   content: string;
+  isStreaming?: boolean;
 }
 
-export function ChatMessage({ role, content }: ChatMessageProps) {
+export function ChatMessage({ role, content, isStreaming = false }: ChatMessageProps) {
   return (
     <div className={`chat-message ${role}`}>
       {role === "bot" && (
@@ -16,7 +17,7 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
           <Bot size={16} />
         </div>
       )}
-      <div className="message-text text-sm max-w-none">
+      <div className={`message-text text-sm max-w-none ${isStreaming ? "stream-cursor" : ""}`}>
         {role === "bot" ? (
           <ReactMarkdown
             components={{

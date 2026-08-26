@@ -1,113 +1,93 @@
-"use client";
-
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink } from "lucide-react";
-import Link from "next/link";
+import { ExternalLink, Folder, Bot, Scale, Workflow, ShieldCheck } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import { portfolioData } from "@/lib/constants";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
-const categories = [
-  { name: "All", value: "all" },
-  { name: "AI/ML", value: "ai-ml" },
-  { name: "NLP", value: "nlp" },
-  { name: "Computer Vision", value: "computer-vision" },
-  { name: "Web Apps", value: "web-apps" },
-];
+const ICONS: Record<string, React.ReactNode> = {
+  scale: <Scale size={22} />,
+  workflow: <Workflow size={22} />,
+  bot: <Bot size={22} />,
+  shield: <ShieldCheck size={22} />,
+};
 
 export function ProjectsSection() {
-  const [activeFilter, setActiveFilter] = useState("all");
-  const { projects } = portfolioData;
-
-  const filtered =
-    activeFilter === "all"
-      ? projects
-      : projects.filter((p) => p.category === activeFilter);
-
   return (
-    <section id="projects" className="py-24 bg-dark/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="section-heading text-4xl md:text-5xl font-bold text-white">
-            My Projects
-          </h2>
-        </motion.div>
+    <section id="projects" className="py-20">
+      <Reveal>
+        <h2 className="section-heading">
+          <span className="number">03.</span> Projects
+          <span className="line" />
+        </h2>
+      </Reveal>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-wrap justify-center gap-3 mb-14"
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat.value}
-              onClick={() => setActiveFilter(cat.value)}
-              className={`filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all ${
-                activeFilter === cat.value
-                  ? "active"
-                  : "text-gray-400 border border-white/10 hover:text-white hover:border-white/30"
-              }`}
+      {/* Featured */}
+      <div className="grid gap-5 md:grid-cols-2">
+        {portfolioData.featuredProjects.map((project, i) => (
+          <Reveal key={project.title} delay={(i % 2) * 80}>
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group glass-card flex h-full flex-col justify-between p-6 focus-visible:outline-mint"
             >
-              {cat.name}
-            </button>
-          ))}
-        </motion.div>
+              <div>
+                <div className="mb-6 flex items-start justify-between">
+                  <div className="rounded-lg border border-navy-border bg-navy-deep/70 p-2.5 text-mint shadow-glow-aqua">
+                    {ICONS[project.icon] ?? <Folder size={22} strokeWidth={1.2} />}
+                  </div>
+                  <ExternalLink
+                    size={16}
+                    className="text-slate-body group-hover:text-mint transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </div>
+                <h3 className="text-xl font-semibold text-slate-lightest group-hover:text-aurora transition-colors">
+                  {project.title}
+                </h3>
+                <p className="font-mono text-xs text-slate-body mt-1 mb-4">{project.subtitle}</p>
+                <p className="text-sm leading-relaxed">{project.description}</p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-xs text-slate-body group-hover:text-slate-light transition-colors">
+                {project.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </a>
+          </Reveal>
+        ))}
+      </div>
 
-        <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, i) => (
-              <motion.div
-                key={project.title}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3, delay: i * 0.05 }}
-              >
-                <Link href={`/projects/${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}>
-                  <Card className="card-hover h-full group cursor-pointer">
-                    <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center overflow-hidden">
-                      <div className="text-4xl font-bold text-gradient opacity-50 group-hover:opacity-100 transition-opacity duration-300">
-                        {project.title.charAt(0)}
-                      </div>
-                    </div>
-                    <CardContent className="p-5">
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {project.tags.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <h3 className="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-gray-400 text-sm leading-relaxed line-clamp-3">
-                        {project.description}
-                      </p>
-                      <div className="flex items-center gap-1 text-primary text-sm font-medium mt-4 group-hover:gap-2 transition-all">
-                        <span>View Project</span>
-                        <ExternalLink size={14} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+      {/* Archive */}
+      <Reveal delay={120}>
+        <h3 className="mt-16 mb-6 font-mono text-sm uppercase tracking-widest text-slate-body flex items-center gap-3">
+          More projects
+          <span className="h-px w-14 bg-gradient-to-r from-navy-border to-transparent" aria-hidden />
+          <span className="text-mint/70 normal-case tracking-normal text-xs">
+            {portfolioData.otherProjects.length} experiments
+          </span>
+        </h3>
+      </Reveal>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {portfolioData.otherProjects.map((project, i) => (
+          <Reveal key={project.title} delay={(i % 3) * 60}>
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group glass-card !shadow-none flex h-full flex-col p-5 hover:!shadow-glow-aqua"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <Folder size={22} className="text-mint" strokeWidth={1.3} />
+                <ExternalLink size={15} className="text-slate-body group-hover:text-mint transition-colors" />
+              </div>
+              <h4 className="font-semibold text-slate-lightest group-hover:text-mint transition-colors leading-snug">
+                {project.title}
+              </h4>
+              <p className="mt-2.5 text-[13px] leading-relaxed grow">{project.description}</p>
+              <p className="mt-4 font-mono text-[11px] text-slate-body/90">
+                {project.tags.join(" · ")}
+              </p>
+            </a>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
